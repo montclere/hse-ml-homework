@@ -2,18 +2,18 @@
 
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://capsule-render.vercel.app/api?type=venom&amp;color=0:FFFFFF,50:E0F2FE,100:7DD3FC&amp;height=220&amp;section=header&amp;text=Car%20Price%20Regression&amp;fontSize=48&amp;fontColor=0284C7&amp;fontAlignY=51&amp;animation=fadeIn&amp;strokeWidth=0" />
-    <img width="100%" alt="Car Price Regression" src="https://capsule-render.vercel.app/api?type=venom&amp;color=0:FFFFFF,50:E0F2FE,100:7DD3FC&amp;height=220&amp;section=header&amp;text=Car%20Price%20Regression&amp;fontSize=48&amp;fontColor=075985&amp;fontAlignY=51&amp;animation=fadeIn&amp;strokeWidth=0" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://capsule-render.vercel.app/api?type=venom&color=0:FFFFFF,50:E0F2FE,100:7DD3FC&height=220&section=header&text=Car%20Price%20Regression&fontSize=48&fontColor=0284C7&fontAlignY=51&animation=fadeIn&strokeWidth=0" />
+    <img width="100%" alt="Car Price Regression" src="https://capsule-render.vercel.app/api?type=venom&color=0:FFFFFF,50:E0F2FE,100:7DD3FC&height=220&section=header&text=Car%20Price%20Regression&fontSize=48&fontColor=075985&fontAlignY=51&animation=fadeIn&strokeWidth=0" />
   </picture>
   <p>
-    <a href="#overview">Overview</a> &nbsp;&nbsp;
-    <a href="#data">Dataset</a> &nbsp;&nbsp;
-    <a href="#results">Model Evaluation</a> &nbsp;&nbsp;
-    <a href="#quick-start">Quick Start</a> &nbsp;&nbsp;
+    <a href="#overview">Overview</a>   
+    <a href="#data">Dataset</a>   
+    <a href="#results">Model Evaluation</a>   
+    <a href="#quick-start">Quick Start</a>   
     <a href="#app">Streamlit App</a>
   </p>
   <p>
-    <a href="../README.md#домашние-задания">All Homework</a> &nbsp;&nbsp;
+    <a href="../README.md#домашние-задания">All Homework</a>   
     <a href="AI_HW1_Regression_with_inference_pro.ipynb">Notebook</a>
   </p>
 </div>
@@ -24,55 +24,42 @@
 
 ## 01 / Overview
 
-Домашнее задание по регрессии: оценка цены автомобиля. Эксперименты — в [ноутбуке](AI_HW1_Regression_with_inference_pro.ipynb), прогноз — в Streamlit-приложении.
+Оценка стоимости автомобиля по характеристикам объявления с помощью линейных моделей. Эксперименты представлены в [ноутбуке](AI_HW1_Regression_with_inference_pro.ipynb), итоговая модель используется в Streamlit-приложении.
 
 <a id="data"></a>
 
 ## 02 / Dataset
 
-[Train](https://raw.githubusercontent.com/Murcha1990/MLDS_ML_2022/main/Hometasks/HT1/cars_train.csv) — 6 999 строк, [test](https://raw.githubusercontent.com/Murcha1990/MLDS_ML_2022/main/Hometasks/HT1/cars_test.csv) — 1 000. После удаления дублей в train осталось 5 840 строк.
+[Обучающая выборка](https://raw.githubusercontent.com/Murcha1990/MLDS_ML_2022/main/Hometasks/HT1/cars_train.csv) содержит 6 999 наблюдений, [тестовая](https://raw.githubusercontent.com/Murcha1990/MLDS_ML_2022/main/Hometasks/HT1/cars_test.csv) — 1 000. После удаления дубликатов в train осталось 5 840 наблюдений.
 
-Проверены пропуски, распределения и корреляции. Технические строки переведены в числа, `torque` разделён на момент и обороты. Пропуски заполнены медианами train. Числовые признаки стандартизованы, категории закодированы через OHE.
+Проведён анализ пропусков, распределений и корреляций. Технические характеристики приведены к числовому формату, `torque` разделён на момент и обороты. Пропуски заполнены медианами train, числовые признаки стандартизованы, категориальные закодированы методом OHE.
 
-Добавлены модель автомобиля из названия, квадрат года относительно 2000, мощность на литр и логарифм пробега. Отдельно проверено логарифмирование цены.
+Дополнительные признаки — модель автомобиля, квадрат отклонения года выпуска от 2000, мощность на литр объёма двигателя и логарифм пробега. Проверено обучение на логарифме цены. Подозрительные исходные значения сохранены из-за отсутствия надёжного источника для их проверки.
 
 <a id="results"></a>
 
 ## 03 / Model Evaluation
 
-| Модель | R² test | MSE test |
-| :--- | ---: | ---: |
-| Линейная регрессия | 0,600 | 2,30·10¹¹ |
-| Lasso, CV | 0,599 | 2,31·10¹¹ |
-| ElasticNet, CV | 0,598 | 2,31·10¹¹ |
-| Ridge с категориями | 0,783 | 1,25·10¹¹ |
-| Ridge с новыми признаками | 0,913 | 5,01·10¹⁰ |
-| Ridge с новыми признаками и log-ценой | 0,937 | 3,64·10¹⁰ |
+- Итоговая модель — Ridge с дополнительными признаками и логарифмом цены, `alpha=1`. R² test — **0,937**, MSE test — **3,64·10¹⁰**. Модель выбрана по 10-фолдовой кросс-валидации, R² CV — 0,903.
+- Наибольший прирост дал переход к Ridge с категориями, R² test вырос с 0,600 до 0,783. В допуск ±10% попали **45,6%** прогнозов. Квадратичная относительная ошибка с двойным штрафом за недопрогноз — **0,0632**.
+- Стандартизация, Lasso и ElasticNet не улучшили базовую модель. L0 сократила число признаков с 8 до 1, но снизила R² test до 0,513.
 
-Для приложения выбрана последняя модель: `alpha=1`, R² на 10-фолдовой CV ≈ 0,903. Обработка обучалась внутри фолдов, test использовался только для оценки. Все метрики рассчитаны в исходном масштабе цены.
-
-Наибольший прирост среди этапов дал переход к Ridge с категориями: R² test вырос с 0,600 до 0,783. В допуск ±10% попали 45,6% прогнозов против 24,5% у базовой модели. Взвешенная квадратичная относительная ошибка с двойным штрафом за недопрогноз снизилась с 3,7391 до 0,0632. Полные результаты — в [metrics.csv](metrics.csv).
-
-Что не улучшилось и какие есть ограничения:
-
-- Стандартизация не изменила качество обычной регрессии. Lasso и ElasticNet не дали прироста, Lasso не занулила веса.
-- L0 сократила число признаков с 8 до 1, но R² test снизился до 0,513.
-- Подозрительные характеристики не исправлялись без надёжного источника. Состояние машины и история ДТП в данных отсутствуют.
+Все метрики рассчитаны в исходном масштабе цены. Полное сравнение моделей — в [metrics.csv](metrics.csv).
 
 <a id="files"></a>
 
 ## 04 / Project Files
 
-- [Ноутбук](AI_HW1_Regression_with_inference_pro.ipynb) — решения, графики и выводы.
+- [Ноутбук](AI_HW1_Regression_with_inference_pro.ipynb) — эксперименты, визуализации и выводы.
 - [preprocessing.py](preprocessing.py), [model.pickle](model.pickle) — обработка признаков и обученный пайплайн.
-- [app.py](app.py), [ui.py](ui.py), [ui.css](ui.css), [config.toml](.streamlit/config.toml) — приложение и оформление.
+- [app.py](app.py), [ui.py](ui.py), [ui.css](ui.css), [config.toml](.streamlit/config.toml) — приложение, интерфейс и настройки темы.
 - [requirements.txt](requirements.txt), [data/](data/) — зависимости и данные.
 
 <a id="quick-start"></a>
 
 ## 05 / Quick Start
 
-Python 3.12. Из корня репозитория, macOS / Linux:
+Требуется Python 3.12. Настройка окружения из корня репозитория на macOS / Linux:
 
 ```bash
 python3.12 -m venv .venv
@@ -80,11 +67,7 @@ source .venv/bin/activate
 python -m pip install -r hw01/requirements.txt
 ```
 
-На Windows окружение создаётся командой `py -3.12 -m venv .venv` и активируется через `.venv\Scripts\Activate.ps1`. Затем выполняется та же команда установки зависимостей.
-
-Для ноутбука выбери ядро `.venv`. Рабочая папка ядра — `hw01`, для загрузки CSV нужен интернет. Выполни ячейки сверху вниз.
-
-Запуск приложения из корня:
+Запуск приложения из корня репозитория:
 
 ```bash
 python -m streamlit run hw01/app.py
@@ -94,16 +77,14 @@ python -m streamlit run hw01/app.py
 
 ## 06 / Streamlit App
 
-Форма подходит для одной машины, CSV — для нескольких. Есть графики EDA, прогноз из сохранённой модели и коэффициенты. Отдельные карточки делают графики читаемее, но детали редких дорогих машин видны хуже.
+[Приложение в Streamlit Community Cloud](https://hse-ml-homework-bzytfanfquywcjbwivhbpt.streamlit.app/).
 
-Ограничения: неизвестные категории кодируются нулями, непонятные технические значения могут заменяться медианой. Следующие улучшения — проверка таких полей и логарифмический масштаб цены.
+Форма удобна для оценки одного автомобиля, загрузка CSV — для пакетного прогноза. Доступны графики EDA и коэффициенты модели. Распределения читаемы, но редкие дорогие автомобили слабо различимы на общем масштабе.
 
-**Приложение пока не опубликовано. После публикации сюда нужно добавить фактическую ссылку.**
-
-Параметры [Streamlit Community Cloud](https://share.streamlit.io/): репозиторий `montclere/hse-ml-homework`, ветка `main`, файл `hw01/app.py`, Python `3.12` в Advanced settings. [Инструкция публикации](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy).
+Неизвестные категории кодируются нулями, нераспознанные технические значения заменяются медианой. Модель не учитывает состояние автомобиля и историю ДТП. Планируемые улучшения — проверка технических полей и логарифмический масштаб цены.
 
 ---
 
 <div align="center">
-  <img width="100%" alt="" src="https://capsule-render.vercel.app/api?type=waving&amp;color=0:FFFFFF,50:E0F2FE,100:7DD3FC&amp;height=90&amp;section=footer" />
+  <img width="100%" alt="" src="https://capsule-render.vercel.app/api?type=waving&color=0:FFFFFF,50:E0F2FE,100:7DD3FC&height=90&section=footer" />
 </div>
